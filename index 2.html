@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FUTR.ISM — Tech Intake Wizard</title>
+<meta name="description" content="FUTR.ISM technology consultancy intake wizard."/>
+
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #10131a;
+    --panel-2: #141824;
+    --text: #e5e7eb;
+    --muted: #9aa4b2;
+    --accent: #7dd3fc;
+    --accent-2: #60a5fa;
+    --danger: #ef4444;
+    --border: #1f2937;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    background: linear-gradient(180deg, var(--bg), #0e1118 60%);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 16px 80px; }
+  header { display:flex; align-items:center; gap:16px; margin-bottom: 24px; }
+  .logo { width: 180px; height:auto; display:block; border-radius: 8px; background:#0b1022; }
+  .brand { font-weight: 700; letter-spacing: .08em; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+  .card {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.3);
+  }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  p.lead { color: var(--muted); margin-top:0 }
+  .progress { height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; border:1px solid var(--border); }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .35s ease; }
+  .grid { display:grid; gap:16px; }
+  @media(min-width:720px) { .grid.cols-2 { grid-template-columns: 1fr 1fr; } }
+  label { display:block; font-weight:600; margin-bottom:6px; }
+  .helper { color: var(--muted); font-size: 12px; margin-top:4px; }
+  input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+    width: 100%; background: #0b1022; color: var(--text); border:1px solid var(--border);
+    padding: 12px 14px; border-radius: 10px; outline:none; font-size: 14px;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .pill {
+    display:inline-block; padding:10px 14px; border-radius:999px; border:1px solid var(--border);
+    background:#0b1022; cursor:pointer; margin:6px 8px 0 0; user-select: none;
+  }
+  .pill input{ display:none; }
+  .pill.active { border-color: var(--accent-2); background: #0e1530; box-shadow: inset 0 0 0 1px var(--accent-2); }
+  .row { display:flex; justify-content: space-between; gap:12px; margin-top:24px; flex-wrap: wrap; }
+  .btn {
+    padding: 12px 18px; border-radius: 10px; border:1px solid var(--border); color: var(--text);
+    background: #10192f; cursor:pointer; font-weight:600;
+  }
+  .btn.primary { background: linear-gradient(180deg, #1e293b, #0f172a); border-color:#22314b; }
+  .btn.accent { background: linear-gradient(180deg, var(--accent-2), var(--accent)); color:#07111d; border-color: transparent; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .req { color: var(--muted); font-size: 12px; margin-left: 6px; font-weight:400; }
+  .error { color: var(--danger); font-size: 12px; margin-top:6px; }
+  .summary pre {
+    white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background:#0a0f1e; border:1px dashed var(--border); padding:12px; border-radius:10px;
+  }
+  footer { color: var(--muted); font-size:12px; margin-top:24px; text-align:center; }
+  .uploader { display:flex; align-items:center; gap:10px; flex-wrap: wrap; }
+  .uploader input { display:none; }
+  .uploader label { cursor:pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img id="logo" class="logo" alt="FUTR.ISM logo" />
+      <div>
+        <div class="brand">Technology Consultancy</div>
+        <div class="uploader">
+          <label for="logoFile" class="btn">Upload Logo</label>
+          <input id="logoFile" type="file" accept="image/*" />
+          <button id="saveLogo" class="btn">Save Logo to this Browser</button>
+          <button id="clearLogo" class="btn">Clear Saved Logo</button>
+        </div>
+        <div class="helper">Tip: Upload your FUTR.ISM logo once — it will persist via localStorage.</div>
+      </div>
+    </header>
+
+    <div class="card">
+      <h1>Quick Tech Audit</h1>
+      <p class="lead">Answer a few questions so we can recommend a high‑impact starting point and estimate ROI.</p>
+
+      <div class="progress" aria-hidden="true"><div id="bar" class="bar"></div></div>
+
+      <!-- Stepper container -->
+      <div id="steps" style="margin-top:20px;"></div>
+
+      <div class="row">
+        <button id="back" class="btn">← Back</button>
+        <div style="flex:1"></div>
+        <button id="next" class="btn primary">Next →</button>
+        <button id="submit" class="btn accent" style="display:none;">Generate Summary</button>
+      </div>
+    </div>
+
+    <footer>© FUTR.ISM</footer>
+  </div>
+
+<script>
+const $ = (sel, el=document) => el.querySelector(sel);
+const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+
+// Placeholder inline SVG logo (data URI) — can be replaced via Upload Logo
+const DEFAULT_LOGO = `data:image/svg+xml;base64,${btoa(`
+  <svg xmlns='http://www.w3.org/2000/svg' width='600' height='200' viewBox='0 0 600 200'>
+    <defs>
+      <linearGradient id='g' x1='0' x2='1' y1='0' y2='0'>
+        <stop offset='0' stop-color='#7dd3fc'/><stop offset='1' stop-color='#60a5fa'/>
+      </linearGradient>
+    </defs>
+    <rect width='100%' height='100%' fill='#0b0d12'/>
+    <text x='50%' y='52%' dominant-baseline='middle' text-anchor='middle'
+          font-family='Inter, Arial Black, Helvetica, Arial, sans-serif' font-size='64' fill='url(#g)'
+          letter-spacing='6'>FUTR.ISM</text>
+  </svg>
+`)}`;
+
+const logoImg = $("#logo");
+const savedLogo = localStorage.getItem("futr_logo_datauri");
+function setLogo(src){ logoImg.src = src || DEFAULT_LOGO; }
+setLogo(savedLogo || DEFAULT_LOGO);
+
+$("#logoFile").addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { setLogo(reader.result); };
+  reader.readAsDataURL(file);
+});
+$("#saveLogo").addEventListener("click", () => {
+  if (!logoImg.src) return;
+  localStorage.setItem("futr_logo_datauri", logoImg.src);
+  alert("Logo saved in this browser.");
+});
+$("#clearLogo").addEventListener("click", () => {
+  localStorage.removeItem("futr_logo_datauri");
+  setLogo(DEFAULT_LOGO);
+  alert("Saved logo cleared for this browser.");
+});
+
+// Schema
+const schema = [
+  { title: "Business Context", fields: [
+      { name: "industry", label: "What industry is your company in?", type: "text", required: true },
+      { name: "employees", label: "How many employees do you have?", type: "select", required: true,
+        options: ["1–10","11–50","51–200","200+"] },
+      { name: "model", label: "Primary business model", type: "select", required: true,
+        options: ["B2B","B2C","Both"] }
+  ]},
+  { title: "Pain Points", fields: [
+      { name: "inefficiencies", label: "Which areas feel the most inefficient?", type: "multiselect",
+        options: ["Sales","Marketing","Operations","HR","Customer Support","Supply Chain","Finance"] },
+      { name: "frustrations", label: "What frustrates your team the most about current processes?", type: "textarea" }
+  ]},
+  { title: "Goals", fields: [
+      { name: "priority", label: "What would you like to improve first?", type: "select", required: true,
+        options: ["Save time","Increase sales","Improve customer experience","Automate tasks","Better reporting","Other"] },
+      { name: "kpis", label: "How do you usually measure success/ROI?", type: "multiselect",
+        options: ["Time saved","Sales growth","Efficiency","Reduced costs","Customer satisfaction","Other"] }
+  ]},
+  { title: "Constraints & Readiness", fields: [
+      { name: "budget", label: "Estimated budget range for tech improvements", type: "select", required: true,
+        options: ["<$5k","$5k–$25k","$25k–$100k","$100k+"] },
+      { name: "it_staff", label: "Do you have internal IT/development staff?", type: "select", required: true,
+        options: ["Yes, small team","No, we rely on external partners"] }
+  ]},
+  { title: "Wrap-Up", fields: [
+      { name: "fix_one", label: "If you could fix one thing tomorrow with tech, what would it be?", type: "textarea" },
+      { name: "name", label: "Contact name", type: "text", required: true },
+      { name: "email", label: "Email", type: "text", required: true },
+      { name: "company", label: "Company", type: "text" },
+      { name: "phone", label: "Phone", type: "text" }
+  ]},
+];
+
+let step = 0;
+const state = JSON.parse(localStorage.getItem("futr_intake_state") || "{}");
+
+function save() { localStorage.setItem("futr_intake_state", JSON.stringify(state)); }
+function setProgress() {
+  const pct = Math.round((step) / (schema.length-1) * 100);
+  $("#bar").style.width = pct + "%";
+}
+
+function render() {
+  const host = $("#steps");
+  host.innerHTML = "";
+  const page = schema[step];
+
+  const pageEl = document.createElement("div");
+  pageEl.className = "grid";
+  pageEl.innerHTML = `<h2 style="margin:0 0 6px;font-size:22px;">${page.title}</h2>`;
+
+  page.fields.forEach(field => {
+    let control = "";
+    const val = state[field.name] || "";
+
+    if (field.type === "text") {
+      control = `<input type="text" id="${field.name}" value="${String(val).replace(/"/g,'&quot;')}" placeholder="">`;
+    } else if (field.type === "textarea") {
+      control = `<textarea id="${field.name}">${String(val)}</textarea>`;
+    } else if (field.type === "select") {
+      const opts = (field.options||[]).map(o => `<option ${val===o?"selected":""}>${o}</option>`).join("");
+      control = `<select id="${field.name}"><option value="" disabled ${val?"":"selected"}>Select…</option>${opts}</select>`;
+    } else if (field.type === "multiselect") {
+      const values = Array.isArray(val) ? val : [];
+      control = `<div id="${field.name}-wrap">` + (field.options||[]).map(o => {
+        const active = values.includes(o) ? "pill active" : "pill";
+        return `<label class="${active}"><input type="checkbox" value="${o}">${o}</label>`;
+      }).join("") + `</div>`;
+    }
+
+    const block = document.createElement("div");
+    block.innerHTML = `
+      <div>
+        <label for="${field.name}">${field.label} ${field.required?'<span class="req">(required)</span>':''}</label>
+        ${control}
+        <div class="error" id="${field.name}-err" style="display:none;"></div>
+      </div>`;
+    pageEl.appendChild(block);
+  });
+
+  host.appendChild(pageEl);
+  setProgress();
+
+  $("#back").disabled = step === 0;
+  $("#next").style.display = step < schema.length-1 ? "inline-block" : "none";
+  $("#submit").style.display = step === schema.length-1 ? "inline-block" : "none";
+
+  page.fields.filter(f => f.type==="multiselect").forEach(f => {
+    const wrap = document.getElementById(`${f.name}-wrap`);
+    wrap && wrap.addEventListener("click", e => {
+      const label = e.target.closest("label.pill");
+      if (!label) return;
+      label.classList.toggle("active");
+    });
+  });
+}
+
+function collectAndValidate() {
+  const page = schema[step];
+  let ok = true;
+
+  page.fields.forEach(f => {
+    let val = null;
+    if (f.type === "multiselect") {
+      val = Array.from(document.querySelectorAll('#'+f.name+'-wrap label.pill.active')).map(el => el.textContent.trim());
+    } else {
+      const el = document.getElementById(f.name);
+      if (!el) return;
+      val = el.value.trim();
+    }
+
+    state[f.name] = val;
+    const err = document.getElementById(f.name+'-err');
+    if (f.required && (!val || (Array.isArray(val) && val.length===0))) {
+      ok = false; err.style.display='block'; err.textContent = "This field is required.";
+    } else {
+      err.style.display='none'; err.textContent = "";
+    }
+  });
+
+  save();
+  return ok;
+}
+
+function buildSummary() {
+  const lines = [];
+  const add = (k,v) => { if (v && !(Array.isArray(v) && v.length===0)) lines.push(`- ${k}: ${Array.isArray(v)?v.join(", "):v}`); };
+  add("Industry", state.industry);
+  add("Employees", state.employees);
+  add("Business model", state.model);
+  add("Inefficiencies", state.inefficiencies);
+  add("Team frustrations", state.frustrations);
+  add("Initial priority", state.priority);
+  add("KPI/ROI", state.kpis);
+  add("Budget", state.budget);
+  add("IT staff", state.it_staff);
+  add("Fix-one-thing", state.fix_one);
+  add("Contact name", state.name);
+  add("Email", state.email);
+  add("Company", state.company);
+  add("Phone", state.phone);
+  return lines.join("\n");
+}
+
+function showFinal() {
+  const container = document.getElementById("steps");
+  const text = buildSummary();
+  container.innerHTML = `
+    <div class="summary">
+      <h2 style="margin:0 0 6px;font-size:22px;">Summary</h2>
+      <p class="lead">Here is a compact brief based on your answers. We'll review and follow up with tailored recommendations and a quick ROI estimate.</p>
+      <pre>${text.replace(/</g,"&lt;")}</pre>
+      <div class="row">
+        <a class="btn" download="futr-intake.json" id="dl-json">Download JSON</a>
+        <button class="btn" id="start-over">Start Over</button>
+      </div>
+    </div>`;
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  document.getElementById("dl-json").href = url;
+  document.getElementById("start-over").addEventListener("click", () => {
+    localStorage.removeItem("futr_intake_state"); location.reload();
+  });
+}
+
+document.getElementById("back").addEventListener("click", () => { if (step>0) { step--; render(); } });
+document.getElementById("next").addEventListener("click", () => { if (!collectAndValidate()) return; step++; render(); });
+document.getElementById("submit").addEventListener("click", () => { if (!collectAndValidate()) return; showFinal(); setProgress(); });
+
+render();
+</script>
+</body>
+</html>
